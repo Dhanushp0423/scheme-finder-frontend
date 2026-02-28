@@ -2,16 +2,14 @@
 const CONFIG = {
 
   API_BASE_URL: (() => {
-    // Check if a production API URL is stored (set after Render deploy)
+ 
     const stored = localStorage.getItem("_api_base");
     if (stored) return stored;
     // Auto-detect: if running on localhost, use local backend
     if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
       return "http://localhost:8080";
     }
-    // Production: your Render backend URL
-    // ⚠️ REPLACE THIS with your actual Render URL after deploying backend
-    return "https://scheme-finder-backend.onrender.com";
+    return "https://scheme-finder-gww4.onrender.com";
   })(),
 
   TOKEN_KEY:         "sf_access_token",
