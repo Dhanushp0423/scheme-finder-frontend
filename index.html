@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchemeFinder — Find Government Schemes For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="brand-emblem">🇮🇳</span>
+        <div>
+          <div class="brand-name">SchemeFinder</div>
+          <div class="brand-sub">Government Scheme Discovery Portal</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="pages/schemes.html" class="nav-link">Browse Schemes</a>
+        <a href="pages/eligibility.html" class="nav-link">Check Eligibility</a>
+        <a href="pages/about.html" class="nav-link">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-login" onclick="openModal('loginModal')">Sign In</button>
+        <button class="btn-register" onclick="openModal('registerModal')">Register</button>
+      </div>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Home</a>
+      <a href="pages/schemes.html">Browse Schemes</a>
+      <a href="pages/eligibility.html">Check Eligibility</a>
+      <a href="pages/about.html">About</a>
+      <a href="#" onclick="openModal('loginModal')">Sign In</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🏛️ Government of India — Official Scheme Portal</div>
+      <h1 class="hero-title">Find Schemes<br><span class="hero-accent">Made For You</span></h1>
+      <p class="hero-desc">Discover thousands of central & state government schemes tailored to your eligibility. Enter your details once, find all schemes you qualify for.</p>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search schemes by name, category, ministry..." />
+        <button class="search-btn" onclick="searchSchemes()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Search
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num" id="totalSchemes">_</span>
+          <span class="stat-label">Total Schemes</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="totalCategories"></span>
+          <span class="stat-label">Categories</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">36</span>
+          <span class="stat-label">States & UTs</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="hero-card-float card-1">
+        <div class="float-icon">🎓</div>
+        <div>
+          <div class="float-title">Education</div>
+          <div class="float-count" id="eduCount">Loading...</div>
+        </div>
+      </div>
+      <div class="hero-card-float card-2">
+        <div class="float-icon">🏥</div>
+        <div>
+          <div class="float-title">Health</div>
+          <div class="float-count" id="healthCount">Loading...</div>
+        </div>
+      </div>
+      <div class="hero-card-float card-3">
+        <div class="float-icon">🌾</div>
+        <div>
+          <div class="float-title">Agriculture</div>
+          <div class="float-count" id="agriCount">Loading...</div>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="175" r="150" fill="rgba(59,130,246,0.08)" />
+          <circle cx="200" cy="175" r="100" fill="rgba(59,130,246,0.08)" />
+          <circle cx="200" cy="175" r="50" fill="rgba(59,130,246,0.12)" />
+          <!-- Government building -->
+          <rect x="150" y="200" width="100" height="80" fill="#1e40af" rx="4"/>
+          <rect x="165" y="180" width="70" height="25" fill="#2563eb" rx="4"/>
+          <rect x="185" y="165" width="30" height="20" fill="#3b82f6" rx="2"/>
+          <rect x="160" y="215" width="15" height="30" fill="white" opacity="0.3" rx="2"/>
+          <rect x="180" y="215" width="15" height="30" fill="white" opacity="0.3" rx="2"/>
+          <rect x="200" y="215" width="15" height="30" fill="white" opacity="0.3" rx="2"/>
+          <rect x="220" y="215" width="15" height="30" fill="white" opacity="0.3" rx="2"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Browse by Category</span>
+        <h2 class="section-title">Find Schemes Based On Categories</h2>
+        <p class="section-desc">Explore government schemes across various life sectors</p>
+      </div>
+      <div class="categories-grid" id="categoriesGrid">
+        <!-- Loaded by JS -->
+        <div class="cat-skeleton"></div>
+        <div class="cat-skeleton"></div>
+        <div class="cat-skeleton"></div>
+        <div class="cat-skeleton"></div>
+        <div class="cat-skeleton"></div>
+        <div class="cat-skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">How It Works</span>
+        <h2 class="section-title">Easy Steps to Find<br>Your Eligible Schemes</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon">📝</div>
+          <h3>Enter Your Details</h3>
+          <p>Provide your basic profile — age, income, state, occupation, and demographic details.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon">🔍</div>
+          <h3>Smart Search</h3>
+          <p>Our intelligent engine matches you with all relevant government schemes you qualify for.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon">✅</div>
+          <h3>Apply & Benefit</h3>
+          <p>Select your preferred scheme, read full details, and get redirected to the official application page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SCHEMES -->
+  <section class="schemes-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Featured Schemes</span>
+        <h2 class="section-title">Popular Government Schemes</h2>
+        <a href="pages/schemes.html" class="view-all-link">View All Schemes →</a>
+      </div>
+      <div class="schemes-grid" id="schemesGrid">
+        <div class="scheme-skeleton"></div>
+        <div class="scheme-skeleton"></div>
+        <div class="scheme-skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA ELIGIBILITY -->
+  <section class="eligibility-cta">
+    <div class="container">
+      <div class="cta-inner">
+        <div class="cta-text">
+          <h2>Don't Know Which Scheme You Qualify For?</h2>
+          <p>Answer a few simple questions and we'll show you all eligible schemes for your profile.</p>
+        </div>
+        <a href="pages/eligibility.html" class="cta-btn">Check My Eligibility →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🇮🇳 SchemeFinder</div>
+          <p>A one-stop platform to discover, explore, and apply for government schemes across India.</p>
+          <div class="footer-socials">
+            <a href="#" class="social-link">𝕏</a>
+            <a href="#" class="social-link">in</a>
+            <a href="#" class="social-link">yt</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="index.html">Home</a>
+          <a href="pages/schemes.html">Browse Schemes</a>
+          <a href="pages/eligibility.html">Check Eligibility</a>
+          <a href="pages/about.html">About Us</a>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <a href="pages/schemes.html?cat=Education">Education</a>
+          <a href="pages/schemes.html?cat=Health">Health</a>
+          <a href="pages/schemes.html?cat=Agriculture">Agriculture</a>
+          <a href="pages/schemes.html?cat=Housing">Housing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <p>support@schemeFinder.gov.in</p>
+          <p>Toll Free: 18004250111</p>
+          <p>Mon–Fri, 9AM–6PM IST</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 SchemeFinder. Find Best Schemes For You!!!</p>
+        <p>API: <span class="api-status" id="apiStatus">Checking...</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Sign In</h3>
+        <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <div class="modal-error" id="loginError"></div>
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+        <p class="modal-switch">Don't have an account? <a href="#" onclick="switchModal('loginModal','registerModal')">Register</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Create Account</h3>
+        <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+      </div>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 8 characters" required />
+        </div>
+        <div class="modal-error" id="registerError"></div>
+        <div class="modal-success" id="registerSuccess"></div>
+        <button type="submit" class="btn-primary full-width">Create Account</button>
+        <p class="modal-switch">Already have an account? <a href="#" onclick="switchModal('registerModal','loginModal')">Sign In</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

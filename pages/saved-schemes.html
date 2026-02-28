@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Schemes — SchemeFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .saved-page { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+    .profile-sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 1rem; }
+    .profile-avatar-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.07); border: 1.5px solid var(--gray-100); text-align: center; }
+    .avatar-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg,#1e40af,#3b82f6); color: white; font-size: 2rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-family: 'Playfair Display', serif; }
+    .profile-name { font-weight: 700; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 0.25rem; }
+    .profile-email { font-size: 0.82rem; color: var(--gray-500); }
+    .profile-nav { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .profile-nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--gray-700); cursor: pointer; border-bottom: 1px solid var(--gray-100); transition: all 0.15s; text-decoration: none; }
+    .profile-nav-item:last-child { border: none; }
+    .profile-nav-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .profile-nav-item.active { background: var(--blue-50); color: var(--blue-700); font-weight: 600; border-left: 3px solid var(--blue-600); }
+    /* MAIN */
+    .saved-main { display: flex; flex-direction: column; gap: 1.5rem; }
+    .section-header-bar { display: flex; justify-content: space-between; align-items: center; background: white; border-radius: 12px; padding: 1.25rem 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .section-header-bar h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin: 0; }
+    .section-header-bar span { font-size: 0.85rem; color: var(--gray-500); }
+    .schemes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .saved-card { background: white; border-radius: 12px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); transition: all 0.2s; position: relative; }
+    .saved-card:hover { border-color: var(--blue-300); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+    .saved-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .saved-card-icon { font-size: 1.75rem; }
+    .remove-btn { background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 1.1rem; padding: 0.2rem; border-radius: 6px; transition: all 0.15s; line-height: 1; }
+    .remove-btn:hover { background: #fef2f2; color: #dc2626; }
+    .saved-card-category { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-600); background: var(--blue-50); padding: 0.2rem 0.6rem; border-radius: 99px; display: inline-block; margin-bottom: 0.5rem; }
+    .saved-card-title { font-weight: 700; font-size: 0.92rem; color: var(--gray-900); margin-bottom: 0.5rem; line-height: 1.35; }
+    .saved-card-desc { font-size: 0.82rem; color: var(--gray-500); line-height: 1.5; margin-bottom: 0.9rem; }
+    .saved-card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .view-link { font-size: 0.82rem; font-weight: 600; color: var(--blue-600); text-decoration: none; }
+    .view-link:hover { text-decoration: underline; }
+    .saved-tag { font-size: 0.72rem; color: var(--gray-500); background: var(--gray-50); padding: 0.2rem 0.6rem; border-radius: 99px; border: 1px solid var(--gray-200); }
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 4rem 2rem; background: white; border-radius: 16px; border: 1.5px dashed var(--gray-200); }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .empty-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--gray-700); }
+    .empty-desc { font-size: 0.88rem; color: var(--gray-500); margin-bottom: 1.5rem; }
+    .browse-btn { display: inline-block; padding: 0.75rem 1.5rem; background: var(--blue-600); color: white; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: var(--transition); }
+    .browse-btn:hover { background: var(--blue-700); }
+    /* SKELETON */
+    .skeleton { background: linear-gradient(90deg,var(--gray-100) 25%,var(--gray-50) 50%,var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 12px; height: 180px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    @media (max-width: 900px) { .saved-page { grid-template-columns: 1fr; } .profile-sidebar { position: static; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <a href="../index.html" style="display:flex;align-items:center;gap:.75rem">
+          <span class="brand-emblem">🇮🇳</span>
+          <div><div class="brand-name">SchemeFinder</div><div class="brand-sub">Government Scheme Discovery Portal</div></div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="schemes.html" class="nav-link">Browse Schemes</a>
+        <a href="eligibility.html" class="nav-link">Check Eligibility</a>
+        <a href="about.html" class="nav-link">About</a>
+      </nav>
+      <div class="nav-actions" id="navActions"></div>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="../index.html">Home</a><a href="schemes.html">Browse Schemes</a>
+      <a href="eligibility.html">Check Eligibility</a>
+    </div>
+  </header>
+
+  <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:2.5rem 0">
+    <div class="container">
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.9rem;margin-bottom:.35rem">Saved Schemes</h1>
+      <p style="opacity:.8;font-size:.9rem">Your bookmarked government schemes</p>
+    </div>
+  </div>
+
+  <div class="saved-page">
+    <!-- SIDEBAR -->
+    <div class="profile-sidebar">
+      <div class="profile-avatar-card">
+        <div class="avatar-circle" id="avatarCircle">?</div>
+        <div class="profile-name" id="sidebarName">Loading...</div>
+        <div class="profile-email" id="sidebarEmail">—</div>
+      </div>
+      <nav class="profile-nav">
+        <a href="profile.html" class="profile-nav-item"><span>👤</span> My Profile</a>
+        <a href="saved-schemes.html" class="profile-nav-item active"><span>🔖</span> Saved Schemes</a>
+        <a href="my-applications.html" class="profile-nav-item"><span>📋</span> My Applications</a>
+        <a href="#" class="profile-nav-item" onclick="handleSignOut()"><span>🚪</span> Sign Out</a>
+      </nav>
+    </div>
+
+    <!-- MAIN -->
+    <div class="saved-main">
+      <div class="section-header-bar">
+        <h2>🔖 Saved Schemes</h2>
+        <span id="savedCount">Loading...</span>
+      </div>
+      <div id="savedGrid" class="schemes-grid">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const ICONS = {Education:"🎓",Health:"🏥",Agriculture:"🌾",Housing:"🏠",Employment:"💼",Women:"👩",Children:"👶",Youth:"🧑",Social:"🤝",Finance:"💰",Sports:"🏅",Science:"🔬",Skill:"🛠️",Default:"📋"};
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (!localStorage.getItem(CONFIG.TOKEN_KEY)) {
+        window.location.href = "../index.html"; return;
+      }
+      loadSidebar();
+      await loadSavedSchemes();
+    });
+
+    function loadSidebar() {
+      const user = JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || "{}");
+      document.getElementById("avatarCircle").textContent = (user.fullName || user.email || "U")[0].toUpperCase();
+      document.getElementById("sidebarName").textContent = user.fullName || "User";
+      document.getElementById("sidebarEmail").textContent = user.email || "";
+      const actions = document.getElementById("navActions");
+      if (actions) actions.innerHTML = `
+        <a href="profile.html" style="display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:600;color:var(--blue-700);text-decoration:none;padding:.4rem .8rem;background:var(--blue-50);border-radius:8px">
+          👤 ${user.fullName?.split(" ")[0] || "Profile"}</a>
+        <button class="btn-login" onclick="handleSignOut()">Sign Out</button>`;
+    }
+
+    async function loadSavedSchemes() {
+      const res = await apiFetch("/api/saved-schemes?page=0&size=50");
+      const grid = document.getElementById("savedGrid");
+
+      if (!res.ok) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">❌</div><div class="empty-title">Failed to load</div><div class="empty-desc">Could not reach backend. Please try again.</div></div>`;
+        return;
+      }
+
+      const schemes = res.data.content || res.data.data?.content || (Array.isArray(res.data) ? res.data : []);
+      const total = res.data.totalElements ?? schemes.length;
+      document.getElementById("savedCount").textContent = `${total} saved scheme${total !== 1 ? "s" : ""}`;
+
+      if (schemes.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">🔖</div>
+            <div class="empty-title">No Saved Schemes Yet</div>
+            <div class="empty-desc">Browse schemes and click the bookmark button to save them here for quick access.</div>
+            <a href="schemes.html" class="browse-btn">Browse Schemes →</a>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = schemes.map(item => {
+        // saved-schemes returns { id, scheme: {...}, savedAt }
+        const s = item.scheme || item;
+        const icon = ICONS[s.category] || ICONS.Default;
+        const desc = (s.shortDescription || s.description || "").slice(0, 90);
+        return `
+          <div class="saved-card" id="savedCard_${item.id || s.id}">
+            <div class="saved-card-header">
+              <div class="saved-card-icon">${icon}</div>
+              <button class="remove-btn" onclick="removeScheme(${s.id}, ${item.id})" title="Remove from saved">🗑️</button>
+            </div>
+            <div class="saved-card-category">${s.category || "General"}</div>
+            <div class="saved-card-title">${s.title || s.name}</div>
+            <div class="saved-card-desc">${desc}${desc.length >= 90 ? "..." : ""}</div>
+            <div class="saved-card-footer">
+              <a href="scheme-detail.html?id=${s.id}" class="view-link">View Details →</a>
+              ${s.schemeLevel ? `<span class="saved-tag">${s.schemeLevel}</span>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function removeScheme(schemeId, savedId) {
+      const res = await apiFetch(`/api/saved-schemes/${schemeId}`, { method: "DELETE" });
+      if (res.ok) {
+        const card = document.getElementById(`savedCard_${savedId || schemeId}`);
+        if (card) { card.style.opacity = "0"; card.style.transform = "scale(0.95)"; card.style.transition = "all 0.3s"; setTimeout(() => card.remove(), 300); }
+        showToast("🗑️ Removed from saved schemes");
+        const remaining = document.querySelectorAll(".saved-card").length - 1;
+        document.getElementById("savedCount").textContent = `${remaining} saved scheme${remaining !== 1 ? "s" : ""}`;
+        if (remaining <= 0) setTimeout(loadSavedSchemes, 400);
+      } else {
+        showToast("❌ Failed to remove scheme");
+      }
+    }
+
+    function handleSignOut() {
+      localStorage.removeItem(CONFIG.TOKEN_KEY);
+      localStorage.removeItem(CONFIG.USER_KEY);
+      window.location.href = "../index.html";
+    }
+  </script>
+</body>
+</html>

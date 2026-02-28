@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — SchemeFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .profile-page { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+    /* SIDEBAR */
+    .profile-sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 1rem; }
+    .profile-avatar-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.07); border: 1.5px solid var(--gray-100); text-align: center; }
+    .avatar-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; font-size: 2rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-family: 'Playfair Display', serif; }
+    .profile-name { font-weight: 700; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 0.25rem; }
+    .profile-email { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 1rem; }
+    .profile-role-badge { display: inline-block; background: var(--blue-50); color: var(--blue-700); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .profile-nav { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .profile-nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--gray-700); cursor: pointer; border-bottom: 1px solid var(--gray-100); transition: all 0.15s; text-decoration: none; }
+    .profile-nav-item:last-child { border: none; }
+    .profile-nav-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .profile-nav-item.active { background: var(--blue-50); color: var(--blue-700); font-weight: 600; border-left: 3px solid var(--blue-600); }
+    .profile-nav-item .nav-icon { font-size: 1.1rem; }
+    /* MAIN CONTENT */
+    .profile-main { display: flex; flex-direction: column; gap: 1.5rem; }
+    .profile-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.07); border: 1.5px solid var(--gray-100); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gray-100); }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--gray-900); }
+    .edit-toggle-btn { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; background: var(--blue-50); color: var(--blue-700); border: 1.5px solid var(--blue-200); border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    .edit-toggle-btn:hover { background: var(--blue-600); color: white; border-color: var(--blue-600); }
+    /* INFO GRID */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .info-item { padding: 0.9rem 1rem; background: var(--gray-50); border-radius: 8px; }
+    .info-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); font-weight: 600; margin-bottom: 0.3rem; }
+    .info-value { font-size: 0.92rem; font-weight: 600; color: var(--gray-900); }
+    .info-value.empty { color: var(--gray-400); font-weight: 400; font-style: italic; }
+    /* EDIT FORM */
+    .edit-form { display: none; }
+    .edit-form.visible { display: block; }
+    .view-mode.hidden { display: none; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { margin-bottom: 0; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gray-700); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group input, .form-group select { width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--gray-300); border-radius: 8px; font-size: 0.9rem; font-family: inherit; outline: none; transition: var(--transition); background: white; box-sizing: border-box; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .form-section-label { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue-600); margin: 1.25rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--blue-100); }
+    .checkbox-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .check-pill { display: flex; align-items: center; gap: 0.4rem; background: var(--gray-50); border: 1.5px solid var(--gray-200); border-radius: 99px; padding: 0.3rem 0.75rem; cursor: pointer; transition: var(--transition); }
+    .check-pill input { accent-color: var(--blue-600); }
+    .check-pill label { font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+    .form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-save { padding: 0.75rem 1.5rem; background: var(--blue-600); color: white; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition); }
+    .btn-save:hover { background: var(--blue-700); }
+    .btn-cancel { padding: 0.75rem 1.25rem; background: var(--gray-50); color: var(--gray-700); border: 1.5px solid var(--gray-300); border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: var(--transition); }
+    .btn-cancel:hover { border-color: var(--gray-400); }
+    /* PASSWORD CARD */
+    .pwd-form { display: flex; flex-direction: column; gap: 1rem; }
+    .pwd-strength { height: 4px; border-radius: 2px; background: var(--gray-200); margin-top: 0.4rem; overflow: hidden; }
+    .pwd-strength-bar { height: 100%; border-radius: 2px; transition: all 0.3s; width: 0%; }
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .stat-box { background: white; border-radius: 12px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); text-align: center; text-decoration: none; transition: var(--transition); }
+    .stat-box:hover { border-color: var(--blue-300); transform: translateY(-2px); }
+    .stat-box-num { font-size: 2rem; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--blue-600); }
+    .stat-box-label { font-size: 0.78rem; color: var(--gray-500); font-weight: 500; margin-top: 0.25rem; }
+    /* DANGER ZONE */
+    .danger-zone { border: 1.5px solid #fee2e2; border-radius: 12px; padding: 1.25rem 1.5rem; background: #fff5f5; display: flex; justify-content: space-between; align-items: center; }
+    .danger-info h4 { font-size: 0.92rem; font-weight: 700; color: #dc2626; margin-bottom: 0.2rem; }
+    .danger-info p { font-size: 0.82rem; color: #ef4444; }
+    .btn-danger { padding: 0.6rem 1.25rem; background: #dc2626; color: white; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    /* ALERTS */
+    .alert { padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.88rem; font-weight: 500; margin-bottom: 1rem; display: none; }
+    .alert.show { display: block; }
+    .alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    @media (max-width: 900px) { .profile-page { grid-template-columns: 1fr; } .profile-sidebar { position: static; } }
+    @media (max-width: 600px) { .info-grid, .form-grid, .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <a href="../index.html" style="display:flex;align-items:center;gap:.75rem">
+          <span class="brand-emblem">🇮🇳</span>
+          <div><div class="brand-name">SchemeFinder</div><div class="brand-sub">Government Scheme Discovery Portal</div></div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="schemes.html" class="nav-link">Browse Schemes</a>
+        <a href="eligibility.html" class="nav-link">Check Eligibility</a>
+        <a href="about.html" class="nav-link">About</a>
+      </nav>
+      <div class="nav-actions" id="navActions"></div>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="../index.html">Home</a><a href="schemes.html">Browse Schemes</a>
+      <a href="eligibility.html">Check Eligibility</a><a href="about.html">About</a>
+    </div>
+  </header>
+
+  <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:2.5rem 0">
+    <div class="container">
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.9rem;margin-bottom:.35rem">My Profile</h1>
+      <p style="opacity:.8;font-size:.9rem">Manage your account, saved schemes and applications</p>
+    </div>
+  </div>
+
+  <div class="profile-page">
+    <!-- SIDEBAR -->
+    <div class="profile-sidebar">
+      <div class="profile-avatar-card">
+        <div class="avatar-circle" id="avatarCircle">?</div>
+        <div class="profile-name" id="sidebarName">Loading...</div>
+        <div class="profile-email" id="sidebarEmail">—</div>
+        <span class="profile-role-badge" id="sidebarRole">User</span>
+      </div>
+      <nav class="profile-nav">
+        <a href="profile.html" class="profile-nav-item active"><span class="nav-icon">👤</span> My Profile</a>
+        <a href="saved-schemes.html" class="profile-nav-item"><span class="nav-icon">🔖</span> Saved Schemes</a>
+        <a href="my-applications.html" class="profile-nav-item"><span class="nav-icon">📋</span> My Applications</a>
+        <a href="#" class="profile-nav-item" onclick="handleSignOut()"><span class="nav-icon">🚪</span> Sign Out</a>
+      </nav>
+    </div>
+
+    <!-- MAIN -->
+    <div class="profile-main">
+      <!-- STATS -->
+      <div class="stats-row">
+        <a href="saved-schemes.html" class="stat-box">
+          <div class="stat-box-num" id="statSaved">—</div>
+          <div class="stat-box-label">Saved Schemes</div>
+        </a>
+        <a href="my-applications.html" class="stat-box">
+          <div class="stat-box-num" id="statApps">—</div>
+          <div class="stat-box-label">Applications</div>
+        </a>
+        <a href="eligibility.html" class="stat-box">
+          <div class="stat-box-num">✓</div>
+          <div class="stat-box-label">Check Eligibility</div>
+        </a>
+      </div>
+
+      <!-- PROFILE INFO -->
+      <div class="profile-card">
+        <div class="card-header">
+          <div class="card-title">Personal Information</div>
+          <button class="edit-toggle-btn" onclick="toggleEdit()" id="editBtn">✏️ Edit Profile</button>
+        </div>
+        <div id="alertBox" class="alert"></div>
+
+        <!-- VIEW MODE -->
+        <div class="view-mode" id="viewMode">
+          <div class="info-grid" id="infoGrid">
+            <div class="info-item"><div class="info-label">Full Name</div><div class="info-value" id="v_fullName">—</div></div>
+            <div class="info-item"><div class="info-label">Email</div><div class="info-value" id="v_email">—</div></div>
+            <div class="info-item"><div class="info-label">Mobile</div><div class="info-value" id="v_mobile">—</div></div>
+            <div class="info-item"><div class="info-label">Age</div><div class="info-value" id="v_age">—</div></div>
+            <div class="info-item"><div class="info-label">Gender</div><div class="info-value" id="v_gender">—</div></div>
+            <div class="info-item"><div class="info-label">State</div><div class="info-value" id="v_state">—</div></div>
+            <div class="info-item"><div class="info-label">District</div><div class="info-value" id="v_district">—</div></div>
+            <div class="info-item"><div class="info-label">Category</div><div class="info-value" id="v_category">—</div></div>
+            <div class="info-item"><div class="info-label">Annual Income</div><div class="info-value" id="v_income">—</div></div>
+            <div class="info-item"><div class="info-label">Status</div><div class="info-value" id="v_status">—</div></div>
+          </div>
+        </div>
+
+        <!-- EDIT MODE -->
+        <div class="edit-form" id="editForm">
+          <div class="form-section-label">Basic Details</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name</label><input type="text" id="e_fullName" placeholder="Your full name" /></div>
+            <div class="form-group"><label>Mobile Number</label><input type="tel" id="e_mobile" placeholder="10-digit mobile" /></div>
+            <div class="form-group"><label>Age</label><input type="number" id="e_age" min="1" max="120" /></div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="e_gender">
+                <option value="">Select</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>State</label>
+              <select id="e_state">
+                <option value="">Select State</option>
+                <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+                <option>Delhi</option><option>Gujarat</option><option>Karnataka</option>
+                <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+                <option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option>
+                <option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option>
+              </select>
+            </div>
+            <div class="form-group"><label>District</label><input type="text" id="e_district" placeholder="Your district" /></div>
+          </div>
+          <div class="form-section-label">Income & Category</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Social Category</label>
+              <select id="e_category">
+                <option value="">Select</option>
+                <option value="General">General</option>
+                <option value="OBC">OBC</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="EWS">EWS</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Annual Income (₹)</label><input type="number" id="e_income" placeholder="e.g. 250000" /></div>
+          </div>
+          <div class="form-section-label">Current Status</div>
+          <div class="checkbox-row">
+            <label class="check-pill"><input type="checkbox" id="e_isStudent" /><label for="e_isStudent">Student</label></label>
+            <label class="check-pill"><input type="checkbox" id="e_isEmployed" /><label for="e_isEmployed">Employed</label></label>
+            <label class="check-pill"><input type="checkbox" id="e_isDisabled" /><label for="e_isDisabled">Differently Abled</label></label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-save" onclick="saveProfile()">💾 Save Changes</button>
+            <button class="btn-cancel" onclick="toggleEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHANGE PASSWORD -->
+      <div class="profile-card">
+        <div class="card-header">
+          <div class="card-title">Change Password</div>
+        </div>
+        <div id="pwdAlert" class="alert"></div>
+        <div class="pwd-form">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currentPwd" placeholder="Enter current password" />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPwd" placeholder="Minimum 8 characters" oninput="checkStrength(this.value)" />
+            <div class="pwd-strength"><div class="pwd-strength-bar" id="strengthBar"></div></div>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmPwd" placeholder="Re-enter new password" />
+          </div>
+          <div>
+            <button class="btn-save" onclick="changePassword()">🔒 Update Password</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DANGER ZONE -->
+      <div class="danger-zone">
+        <div class="danger-info">
+          <h4>Sign Out of Account</h4>
+          <p>You will need to sign in again to access your profile.</p>
+        </div>
+        <button class="btn-danger" onclick="handleSignOut()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal"><div class="modal">
+    <div class="modal-header"><h3>Sign In</h3><button class="modal-close" onclick="closeModal('loginModal')">✕</button></div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required /></div>
+      <div class="modal-error" id="loginError"></div>
+      <button type="submit" class="btn-primary full-width">Sign In</button>
+    </form>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let currentUser = null;
+    let isEditing = false;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Redirect if not logged in
+      const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+      if (!token) {
+        window.location.href = "../index.html";
+        return;
+      }
+      await loadProfile();
+      await loadStats();
+      updateNavForLoginState();
+    });
+
+    async function loadProfile() {
+      const res = await apiGetProfile();
+      if (!res.ok) {
+        if (res.status === 401) { window.location.href = "../index.html"; }
+        return;
+      }
+      // Unwrap ApiResponse
+      currentUser = res.data.data || res.data;
+      renderProfile(currentUser);
+    }
+
+    function renderProfile(u) {
+      // Sidebar
+      const initials = (u.fullName || u.email || "U").substring(0, 1).toUpperCase();
+      document.getElementById("avatarCircle").textContent = initials;
+      document.getElementById("sidebarName").textContent = u.fullName || "—";
+      document.getElementById("sidebarEmail").textContent = u.email || "—";
+      document.getElementById("sidebarRole").textContent = u.role || "USER";
+
+      // View mode
+      setValue("v_fullName", u.fullName);
+      setValue("v_email", u.email);
+      setValue("v_mobile", u.mobileNumber);
+      setValue("v_age", u.age ? u.age + " years" : null);
+      setValue("v_gender", u.gender);
+      setValue("v_state", u.state);
+      setValue("v_district", u.district);
+      setValue("v_category", u.category);
+      setValue("v_income", u.annualIncome ? "₹" + u.annualIncome.toLocaleString("en-IN") : null);
+
+      const statusParts = [];
+      if (u.isStudent) statusParts.push("Student");
+      if (u.isEmployed) statusParts.push("Employed");
+      if (u.isDisabled) statusParts.push("Differently Abled");
+      setValue("v_status", statusParts.length > 0 ? statusParts.join(", ") : null);
+
+      // Pre-fill edit form
+      setField("e_fullName", u.fullName);
+      setField("e_mobile", u.mobileNumber);
+      setField("e_age", u.age);
+      setSelectField("e_gender", u.gender);
+      setSelectField("e_state", u.state);
+      setField("e_district", u.district);
+      setSelectField("e_category", u.category);
+      setField("e_income", u.annualIncome);
+      document.getElementById("e_isStudent").checked = !!u.isStudent;
+      document.getElementById("e_isEmployed").checked = !!u.isEmployed;
+      document.getElementById("e_isDisabled").checked = !!u.isDisabled;
+    }
+
+    function setValue(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (val) { el.textContent = val; el.classList.remove("empty"); }
+      else { el.textContent = "Not set"; el.classList.add("empty"); }
+    }
+    function setField(id, val) {
+      const el = document.getElementById(id);
+      if (el && val != null) el.value = val;
+    }
+    function setSelectField(id, val) {
+      const el = document.getElementById(id);
+      if (!el || !val) return;
+      for (let opt of el.options) {
+        if (opt.value.toUpperCase() === val.toUpperCase() || opt.value === val) {
+          el.value = opt.value; break;
+        }
+      }
+    }
+
+    async function loadStats() {
+      const [savedRes, appsRes] = await Promise.all([
+        apiFetch("/api/saved-schemes?page=0&size=1"),
+        apiFetch("/api/applications/my?page=0&size=1")
+      ]);
+      if (savedRes.ok) {
+        const total = savedRes.data.totalElements ?? savedRes.data.data?.totalElements ?? "—";
+        document.getElementById("statSaved").textContent = total;
+      }
+      if (appsRes.ok) {
+        const total = appsRes.data.totalElements ?? appsRes.data.data?.totalElements ?? "—";
+        document.getElementById("statApps").textContent = total;
+      }
+    }
+
+    function toggleEdit() {
+      isEditing = !isEditing;
+      document.getElementById("editForm").classList.toggle("visible", isEditing);
+      document.getElementById("viewMode").classList.toggle("hidden", isEditing);
+      document.getElementById("editBtn").textContent = isEditing ? "✕ Cancel" : "✏️ Edit Profile";
+      hideAlert("alertBox");
+    }
+
+    async function saveProfile() {
+      const payload = {
+        fullName: document.getElementById("e_fullName").value.trim(),
+        mobileNumber: document.getElementById("e_mobile").value.trim(),
+        age: parseInt(document.getElementById("e_age").value) || null,
+        gender: document.getElementById("e_gender").value || null,
+        state: document.getElementById("e_state").value || null,
+        district: document.getElementById("e_district").value.trim() || null,
+        category: document.getElementById("e_category").value || null,
+        annualIncome: parseFloat(document.getElementById("e_income").value) || null,
+        isStudent: document.getElementById("e_isStudent").checked,
+        isEmployed: document.getElementById("e_isEmployed").checked,
+        isDisabled: document.getElementById("e_isDisabled").checked,
+      };
+
+      const btn = document.querySelector(".btn-save");
+      btn.textContent = "⏳ Saving..."; btn.disabled = true;
+
+      const res = await apiFetch("/api/users/me", {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+
+      btn.textContent = "💾 Save Changes"; btn.disabled = false;
+
+      if (res.ok) {
+        currentUser = res.data.data || res.data;
+        renderProfile(currentUser);
+        localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(currentUser));
+        showAlert("alertBox", "✅ Profile updated successfully!", "success");
+        setTimeout(() => { isEditing = false; toggleEdit(); }, 1500);
+      } else {
+        showAlert("alertBox", "❌ " + (res.data?.message || "Failed to update profile."), "error");
+      }
+    }
+
+    async function changePassword() {
+      const current = document.getElementById("currentPwd").value;
+      const newPwd = document.getElementById("newPwd").value;
+      const confirm = document.getElementById("confirmPwd").value;
+
+      if (!current || !newPwd || !confirm) {
+        showAlert("pwdAlert", "❌ Please fill in all password fields.", "error"); return;
+      }
+      if (newPwd !== confirm) {
+        showAlert("pwdAlert", "❌ New passwords do not match.", "error"); return;
+      }
+      if (newPwd.length < 8) {
+        showAlert("pwdAlert", "❌ Password must be at least 8 characters.", "error"); return;
+      }
+
+      const res = await apiFetch("/api/users/me/change-password", {
+        method: "PUT",
+        body: JSON.stringify({ currentPassword: current, newPassword: newPwd })
+      });
+
+      if (res.ok) {
+        showAlert("pwdAlert", "✅ Password changed successfully!", "success");
+        document.getElementById("currentPwd").value = "";
+        document.getElementById("newPwd").value = "";
+        document.getElementById("confirmPwd").value = "";
+        document.getElementById("strengthBar").style.width = "0%";
+      } else {
+        showAlert("pwdAlert", "❌ " + (res.data?.message || "Incorrect current password."), "error");
+      }
+    }
+
+    function checkStrength(val) {
+      const bar = document.getElementById("strengthBar");
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e"];
+      bar.style.width = (score * 25) + "%";
+      bar.style.background = colors[score - 1] || "#e5e7eb";
+    }
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `alert alert-${type} show`;
+    }
+    function hideAlert(id) {
+      document.getElementById(id).className = "alert";
+    }
+
+    function handleSignOut() {
+      localStorage.removeItem(CONFIG.TOKEN_KEY);
+      localStorage.removeItem(CONFIG.USER_KEY);
+      window.location.href = "../index.html";
+    }
+
+    // Override nav for profile page
+    function updateNavForLoginState() {
+      const user = currentUser || JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || "null");
+      const actions = document.getElementById("navActions");
+      if (!actions) return;
+      if (user) {
+        actions.innerHTML = `
+          <a href="profile.html" style="display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:600;color:var(--blue-700);text-decoration:none;padding:.4rem .8rem;background:var(--blue-50);border-radius:8px">
+            👤 ${user.fullName?.split(" ")[0] || "Profile"}
+          </a>
+          <button class="btn-login" onclick="handleSignOut()">Sign Out</button>`;
+      } else {
+        actions.innerHTML = `<button class="btn-login" onclick="openModal('loginModal')">Sign In</button>`;
+      }
+    }
+  </script>
+</body>
+</html>

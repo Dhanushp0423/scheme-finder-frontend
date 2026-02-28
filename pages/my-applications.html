@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Applications — SchemeFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .apps-page { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+    .profile-sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 1rem; }
+    .profile-avatar-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.07); border: 1.5px solid var(--gray-100); text-align: center; }
+    .avatar-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg,#1e40af,#3b82f6); color: white; font-size: 2rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-family: 'Playfair Display', serif; }
+    .profile-name { font-weight: 700; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 0.25rem; }
+    .profile-email { font-size: 0.82rem; color: var(--gray-500); }
+    .profile-nav { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .profile-nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.25rem; font-size: 0.88rem; font-weight: 500; color: var(--gray-700); border-bottom: 1px solid var(--gray-100); transition: all 0.15s; text-decoration: none; }
+    .profile-nav-item:last-child { border: none; }
+    .profile-nav-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .profile-nav-item.active { background: var(--blue-50); color: var(--blue-700); font-weight: 600; border-left: 3px solid var(--blue-600); }
+    /* MAIN */
+    .apps-main { display: flex; flex-direction: column; gap: 1.25rem; }
+    .section-header-bar { display: flex; justify-content: space-between; align-items: center; background: white; border-radius: 12px; padding: 1.25rem 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .section-header-bar h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin: 0; }
+    /* STATS ROW */
+    .app-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.75rem; }
+    .app-stat { background: white; border-radius: 10px; padding: 1rem; text-align: center; border: 1.5px solid var(--gray-100); box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+    .app-stat-num { font-size: 1.6rem; font-weight: 700; font-family: 'Playfair Display', serif; }
+    .app-stat-label { font-size: 0.72rem; color: var(--gray-500); font-weight: 500; margin-top: 0.2rem; }
+    /* APPLICATION CARD */
+    .app-card { background: white; border-radius: 12px; padding: 1.25rem 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); transition: all 0.2s; }
+    .app-card:hover { border-color: var(--blue-200); box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+    .app-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .app-card-left { display: flex; gap: 0.9rem; align-items: flex-start; }
+    .app-icon { font-size: 1.75rem; flex-shrink: 0; }
+    .app-title { font-weight: 700; font-size: 0.95rem; color: var(--gray-900); margin-bottom: 0.2rem; }
+    .app-meta { font-size: 0.78rem; color: var(--gray-500); }
+    /* STATUS BADGES */
+    .status-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .status-PENDING { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+    .status-UNDER_REVIEW { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status-APPROVED { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .status-REJECTED { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .status-WITHDRAWN { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-300); }
+    /* PROGRESS TRACKER */
+    .app-progress { display: flex; align-items: center; gap: 0; margin: 1rem 0 0.75rem; }
+    .progress-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+    .progress-step::before { content: ""; position: absolute; top: 10px; left: -50%; right: 50%; height: 2px; background: var(--gray-200); z-index: 0; }
+    .progress-step:first-child::before { display: none; }
+    .step-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--gray-300); background: white; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; flex-shrink: 0; }
+    .step-dot.done { background: var(--blue-600); border-color: var(--blue-600); color: white; }
+    .step-dot.current { background: white; border-color: var(--blue-600); border-width: 3px; }
+    .step-dot.rejected { background: #dc2626; border-color: #dc2626; color: white; }
+    .step-label { font-size: 0.65rem; color: var(--gray-500); margin-top: 0.3rem; text-align: center; white-space: nowrap; }
+    .progress-step.done .step-label { color: var(--blue-600); font-weight: 600; }
+    .progress-step::after { content: ""; position: absolute; top: 9px; left: 50%; right: -50%; height: 2px; background: var(--gray-200); z-index: 0; }
+    .progress-step:last-child::after { display: none; }
+    .progress-step.done::after { background: var(--blue-600); }
+    /* APP FOOTER */
+    .app-card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--gray-100); }
+    .app-date { font-size: 0.78rem; color: var(--gray-500); }
+    .app-actions { display: flex; gap: 0.5rem; }
+    .btn-sm { padding: 0.4rem 0.85rem; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; border: 1.5px solid; }
+    .btn-sm-view { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-200); text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-sm-view:hover { background: var(--blue-600); color: white; border-color: var(--blue-600); }
+    .btn-sm-withdraw { background: white; color: #dc2626; border-color: #fca5a5; }
+    .btn-sm-withdraw:hover { background: #fee2e2; }
+    /* EMPTY */
+    .empty-state { text-align: center; padding: 4rem 2rem; background: white; border-radius: 16px; border: 1.5px dashed var(--gray-200); }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .empty-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--gray-700); }
+    .empty-desc { font-size: 0.88rem; color: var(--gray-500); margin-bottom: 1.5rem; }
+    .browse-btn { display: inline-block; padding: 0.75rem 1.5rem; background: var(--blue-600); color: white; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+    .browse-btn:hover { background: var(--blue-700); }
+    /* SKELETON */
+    .skeleton { background: linear-gradient(90deg,var(--gray-100) 25%,var(--gray-50) 50%,var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 12px; height: 140px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    /* FILTER TABS */
+    .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tab-btn { padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; border: 1.5px solid var(--gray-300); background: white; color: var(--gray-600); transition: all 0.15s; }
+    .tab-btn.active { background: var(--blue-600); color: white; border-color: var(--blue-600); }
+    @media (max-width: 900px) { .apps-page { grid-template-columns: 1fr; } .profile-sidebar { position: static; } .app-stats { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <a href="../index.html" style="display:flex;align-items:center;gap:.75rem">
+          <span class="brand-emblem">🇮🇳</span>
+          <div><div class="brand-name">SchemeFinder</div><div class="brand-sub">Government Scheme Discovery Portal</div></div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="schemes.html" class="nav-link">Browse Schemes</a>
+        <a href="eligibility.html" class="nav-link">Check Eligibility</a>
+        <a href="about.html" class="nav-link">About</a>
+      </nav>
+      <div class="nav-actions" id="navActions"></div>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="../index.html">Home</a><a href="schemes.html">Browse Schemes</a>
+      <a href="eligibility.html">Check Eligibility</a>
+    </div>
+  </header>
+
+  <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:2.5rem 0">
+    <div class="container">
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.9rem;margin-bottom:.35rem">My Applications</h1>
+      <p style="opacity:.8;font-size:.9rem">Track the status of your scheme applications</p>
+    </div>
+  </div>
+
+  <div class="apps-page">
+    <!-- SIDEBAR -->
+    <div class="profile-sidebar">
+      <div class="profile-avatar-card">
+        <div class="avatar-circle" id="avatarCircle">?</div>
+        <div class="profile-name" id="sidebarName">Loading...</div>
+        <div class="profile-email" id="sidebarEmail">—</div>
+      </div>
+      <nav class="profile-nav">
+        <a href="profile.html" class="profile-nav-item"><span>👤</span> My Profile</a>
+        <a href="saved-schemes.html" class="profile-nav-item"><span>🔖</span> Saved Schemes</a>
+        <a href="my-applications.html" class="profile-nav-item active"><span>📋</span> My Applications</a>
+        <a href="#" class="profile-nav-item" onclick="handleSignOut()"><span>🚪</span> Sign Out</a>
+      </nav>
+    </div>
+
+    <!-- MAIN -->
+    <div class="apps-main">
+      <!-- STATS -->
+      <div class="app-stats">
+        <div class="app-stat"><div class="app-stat-num" id="statTotal" style="color:var(--gray-900)">—</div><div class="app-stat-label">Total</div></div>
+        <div class="app-stat"><div class="app-stat-num" id="statPending" style="color:#854d0e">—</div><div class="app-stat-label">Pending</div></div>
+        <div class="app-stat"><div class="app-stat-num" id="statApproved" style="color:#15803d">—</div><div class="app-stat-label">Approved</div></div>
+        <div class="app-stat"><div class="app-stat-num" id="statRejected" style="color:#dc2626">—</div><div class="app-stat-label">Rejected</div></div>
+      </div>
+
+      <div class="section-header-bar">
+        <h2>📋 Applications</h2>
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterApps('ALL', this)">All</button>
+          <button class="tab-btn" onclick="filterApps('PENDING', this)">Pending</button>
+          <button class="tab-btn" onclick="filterApps('UNDER_REVIEW', this)">Under Review</button>
+          <button class="tab-btn" onclick="filterApps('APPROVED', this)">Approved</button>
+          <button class="tab-btn" onclick="filterApps('REJECTED', this)">Rejected</button>
+        </div>
+      </div>
+
+      <div id="appsList">
+        <div class="skeleton"></div>
+        <div class="skeleton" style="margin-top:.75rem"></div>
+        <div class="skeleton" style="margin-top:.75rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const ICONS = {Education:"🎓",Health:"🏥",Agriculture:"🌾",Housing:"🏠",Employment:"💼",Women:"👩",Children:"👶",Youth:"🧑",Social:"🤝",Finance:"💰",Sports:"🏅",Science:"🔬",Skill:"🛠️",Default:"📋"};
+    const STATUS_STEPS = ["PENDING","UNDER_REVIEW","APPROVED"];
+    let allApplications = [];
+    let currentFilter = "ALL";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (!localStorage.getItem(CONFIG.TOKEN_KEY)) {
+        window.location.href = "../index.html"; return;
+      }
+      loadSidebar();
+      await loadApplications();
+    });
+
+    function loadSidebar() {
+      const user = JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || "{}");
+      document.getElementById("avatarCircle").textContent = (user.fullName || user.email || "U")[0].toUpperCase();
+      document.getElementById("sidebarName").textContent = user.fullName || "User";
+      document.getElementById("sidebarEmail").textContent = user.email || "";
+      const actions = document.getElementById("navActions");
+      if (actions) actions.innerHTML = `
+        <a href="profile.html" style="display:flex;align-items:center;gap:.4rem;font-size:.88rem;font-weight:600;color:var(--blue-700);text-decoration:none;padding:.4rem .8rem;background:var(--blue-50);border-radius:8px">
+          👤 ${user.fullName?.split(" ")[0] || "Profile"}</a>
+        <button class="btn-login" onclick="handleSignOut()">Sign Out</button>`;
+    }
+
+    async function loadApplications() {
+      const res = await apiFetch("/api/applications/my?page=0&size=100");
+      if (!res.ok) {
+        document.getElementById("appsList").innerHTML = `<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-title">Failed to load</div><div class="empty-desc">Could not reach the backend.</div></div>`;
+        return;
+      }
+      allApplications = res.data.content || res.data.data?.content || (Array.isArray(res.data) ? res.data : []);
+      updateStats();
+      renderApps(allApplications);
+    }
+
+    function updateStats() {
+      document.getElementById("statTotal").textContent = allApplications.length;
+      document.getElementById("statPending").textContent = allApplications.filter(a => a.status === "PENDING" || a.status === "UNDER_REVIEW").length;
+      document.getElementById("statApproved").textContent = allApplications.filter(a => a.status === "APPROVED").length;
+      document.getElementById("statRejected").textContent = allApplications.filter(a => a.status === "REJECTED").length;
+    }
+
+    function filterApps(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filtered = status === "ALL" ? allApplications : allApplications.filter(a => a.status === status);
+      renderApps(filtered);
+    }
+
+    function renderApps(apps) {
+      const container = document.getElementById("appsList");
+      if (apps.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">${currentFilter === "ALL" ? "No Applications Yet" : "No " + currentFilter + " Applications"}</div>
+            <div class="empty-desc">Browse government schemes and apply for ones you're eligible for.</div>
+            <a href="schemes.html" class="browse-btn">Browse Schemes →</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = apps.map(app => {
+        const s = app.scheme || {};
+        const icon = ICONS[s.category] || ICONS.Default;
+        const appliedDate = app.appliedAt ? new Date(app.appliedAt).toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"}) : "—";
+        const updatedDate = app.updatedAt ? new Date(app.updatedAt).toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"}) : "—";
+
+        const stepIndex = STATUS_STEPS.indexOf(app.status);
+        const isRejected = app.status === "REJECTED";
+        const isWithdrawn = app.status === "WITHDRAWN";
+
+        const steps = STATUS_STEPS.map((step, i) => {
+          let dotClass = "";
+          if (isRejected && i <= stepIndex) dotClass = i === stepIndex ? "rejected" : "done";
+          else if (i < stepIndex) dotClass = "done";
+          else if (i === stepIndex) dotClass = "current";
+
+          const stepDone = !isRejected && i < stepIndex;
+
+          return `<div class="progress-step ${stepDone ? "done" : ""}">
+            <div class="step-dot ${dotClass}">${dotClass === "done" ? "✓" : dotClass === "rejected" ? "✕" : ""}</div>
+            <div class="step-label">${step.replace("_", " ")}</div>
+          </div>`;
+        }).join("");
+
+        const canWithdraw = app.status === "PENDING" || app.status === "UNDER_REVIEW";
+
+        return `
+          <div class="app-card" id="appCard_${app.id}">
+            <div class="app-card-top">
+              <div class="app-card-left">
+                <div class="app-icon">${icon}</div>
+                <div>
+                  <div class="app-title">${s.title || s.name || "Unknown Scheme"}</div>
+                  <div class="app-meta">${s.category || "General"} ${s.ministryName ? "· " + s.ministryName : ""}</div>
+                </div>
+              </div>
+              <span class="status-badge status-${app.status || "PENDING"}">${(app.status || "PENDING").replace("_", " ")}</span>
+            </div>
+
+            ${!isWithdrawn ? `<div class="app-progress">${steps}</div>` : `<p style="font-size:.82rem;color:var(--gray-500);margin:.75rem 0">Application was withdrawn.</p>`}
+
+            ${app.remarks ? `<div style="font-size:.82rem;color:var(--gray-600);background:var(--gray-50);padding:.6rem .9rem;border-radius:7px;margin-bottom:.5rem">💬 <strong>Remarks:</strong> ${app.remarks}</div>` : ""}
+
+            <div class="app-card-footer">
+              <div class="app-date">
+                <span>Applied: ${appliedDate}</span>
+                ${updatedDate !== appliedDate ? ` · <span>Updated: ${updatedDate}</span>` : ""}
+              </div>
+              <div class="app-actions">
+                <a href="scheme-detail.html?id=${s.id}" class="btn-sm btn-sm-view">View Scheme</a>
+                ${canWithdraw ? `<button class="btn-sm btn-sm-withdraw" onclick="withdrawApp(${app.id})">Withdraw</button>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function withdrawApp(appId) {
+      if (!confirm("Are you sure you want to withdraw this application?")) return;
+      const res = await apiFetch(`/api/applications/${appId}/withdraw`, { method: "PUT" });
+      if (res.ok) {
+        showToast("✅ Application withdrawn successfully");
+        await loadApplications();
+      } else {
+        showToast("❌ " + (res.data?.message || "Failed to withdraw application"));
+      }
+    }
+
+    function handleSignOut() {
+      localStorage.removeItem(CONFIG.TOKEN_KEY);
+      localStorage.removeItem(CONFIG.USER_KEY);
+      window.location.href = "../index.html";
+    }
+  </script>
+</body>
+</html>

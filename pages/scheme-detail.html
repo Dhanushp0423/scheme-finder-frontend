@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scheme Details — SchemeFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .detail-layout { max-width: 1280px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; display: grid; grid-template-columns: 1fr 340px; gap: 2.5rem; }
+    .detail-main-card { background: white; border-radius: 16px; padding: 2.5rem; box-shadow: 0 4px 20px rgba(0,0,0,.08); border: 1.5px solid var(--gray-100); }
+    .detail-breadcrumb { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 1.25rem; }
+    .detail-breadcrumb a { color: var(--blue-600); text-decoration: none; }
+    .detail-breadcrumb a:hover { text-decoration: underline; }
+    .detail-breadcrumb span { margin: 0 0.4rem; }
+    .detail-header { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 2rem; }
+    .detail-icon { font-size: 3rem; flex-shrink: 0; background: var(--blue-50); padding: 0.75rem; border-radius: 12px; }
+    .detail-badge { display: inline-block; background: var(--blue-50); color: var(--blue-600); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+    .detail-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; line-height: 1.25; color: var(--gray-900); }
+    .detail-section { margin-bottom: 2rem; }
+    .detail-section h3 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue-600); border-bottom: 1px solid var(--blue-100); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+    .detail-section p { font-size: 0.95rem; color: var(--gray-700); line-height: 1.75; }
+    .benefits-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .benefit-item { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem; background: var(--green-50,#f0fdf4); border-radius: 8px; border-left: 3px solid #16a34a; }
+    .benefit-bullet { color: #16a34a; font-weight: 700; flex-shrink: 0; }
+    .benefit-text { font-size: 0.9rem; color: var(--gray-700); }
+    .detail-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .meta-item { padding: 0.9rem 1rem; background: var(--gray-50); border-radius: 8px; }
+    .meta-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); font-weight: 600; margin-bottom: 0.2rem; }
+    .meta-value { font-size: 0.9rem; font-weight: 600; color: var(--gray-900); }
+    /* SIDEBAR */
+    .detail-sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 1.25rem; }
+    .sidebar-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); border: 1.5px solid var(--gray-100); }
+    .sidebar-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem; }
+    .apply-btn { display: block; text-align: center; padding: 1rem; background: var(--blue-600); color: white; border-radius: 10px; font-weight: 700; font-size: 1rem; transition: all 0.2s; border: none; cursor: pointer; width: 100%; font-family: inherit; }
+    .apply-btn:hover { background: var(--blue-700); }
+    .apply-btn:disabled { background: var(--gray-300); cursor: not-allowed; }
+    .save-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem; background: white; color: var(--gray-700); border: 1.5px solid var(--gray-300); border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; font-family: inherit; transition: all 0.2s; margin-top: 0.6rem; }
+    .save-btn:hover { border-color: var(--blue-400); color: var(--blue-700); background: var(--blue-50); }
+    .save-btn.saved { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-300); }
+    .apply-btn-ext { display: block; text-align: center; padding: 0.75rem; background: var(--gray-50); color: var(--gray-700); border-radius: 10px; font-weight: 600; font-size: 0.88rem; border: 1.5px solid var(--gray-300); margin-top: 0.6rem; transition: all 0.2s; text-decoration: none; }
+    .apply-btn-ext:hover { border-color: var(--blue-400); color: var(--blue-600); }
+    .doc-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .doc-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--gray-100); font-size: 0.85rem; color: var(--gray-700); }
+    .doc-item:last-child { border: none; }
+    .loading-skeleton { background: linear-gradient(90deg,var(--gray-100) 25%,var(--gray-50) 50%,var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 12px; }
+    @keyframes shimmer { 0%{background-position:200% 0}100%{background-position:-200% 0} }
+    @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } .detail-sidebar { position: static; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <a href="../index.html" style="display:flex;align-items:center;gap:.75rem">
+          <span class="brand-emblem">🇮🇳</span>
+          <div><div class="brand-name">SchemeFinder</div><div class="brand-sub">Government Scheme Discovery Portal</div></div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="schemes.html" class="nav-link">Browse Schemes</a>
+        <a href="eligibility.html" class="nav-link">Check Eligibility</a>
+        <a href="about.html" class="nav-link">About</a>
+      </nav>
+      <div class="nav-actions" id="navActions"></div>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="../index.html">Home</a>
+      <a href="schemes.html">Browse Schemes</a>
+      <a href="eligibility.html">Check Eligibility</a>
+    </div>
+  </header>
+
+  <div class="detail-layout" id="detailLayout">
+    <div class="loading-skeleton" style="height:600px"></div>
+    <div>
+      <div class="loading-skeleton" style="height:200px;margin-bottom:1rem"></div>
+      <div class="loading-skeleton" style="height:150px"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal"><div class="modal">
+    <div class="modal-header"><h3>Sign In</h3><button class="modal-close" onclick="closeModal('loginModal')">✕</button></div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required /></div>
+      <div class="modal-error" id="loginError"></div>
+      <button type="submit" class="btn-primary full-width">Sign In</button>
+    </form>
+  </div></div>
+  <div class="modal-overlay" id="registerModal"><div class="modal">
+    <div class="modal-header"><h3>Create Account</h3><button class="modal-close" onclick="closeModal('registerModal')">✕</button></div>
+    <form onsubmit="handleRegister(event)">
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName" required /></div>
+      <div class="form-group"><label>Email</label><input type="email" id="regEmail" required /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPassword" required /></div>
+      <div class="modal-error" id="registerError"></div>
+      <div class="modal-success" id="registerSuccess"></div>
+      <button type="submit" class="btn-primary full-width">Create Account</button>
+    </form>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const ICONS = {Education:"🎓",Health:"🏥",Agriculture:"🌾",Housing:"🏠",Employment:"💼",
+                   Women:"👩",Children:"👶",Youth:"🧑",Social:"🤝",Finance:"💰",
+                   Sports:"🏅",Science:"🔬",Skill:"🛠️",Banking:"🏦",Default:"📋"};
+
+    let currentScheme = null;
+    let isSaved = false;
+    let isApplied = false;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      updateNavForLoginState();
+      const id = new URLSearchParams(window.location.search).get("id");
+      if (!id) {
+        document.getElementById("detailLayout").innerHTML = '<p style="padding:3rem;text-align:center;color:var(--gray-500)">No scheme ID provided. <a href="schemes.html" style="color:var(--blue-600)">← Browse Schemes</a></p>';
+        return;
+      }
+
+      const res = await apiGetSchemeById(id);
+      if (!res.ok) {
+        document.getElementById("detailLayout").innerHTML = `
+          <p style="padding:3rem;text-align:center;color:var(--gray-500)">
+            Scheme not found or backend unavailable.<br>
+            <a href="schemes.html" style="color:var(--blue-600)">← Back to Schemes</a>
+          </p>`;
+        return;
+      }
+
+      currentScheme = res.data.data || res.data;
+      renderDetail(currentScheme);
+
+      // Check save/apply state if logged in
+      const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+      if (token) {
+        checkSaveState(currentScheme.id);
+      }
+    });
+
+    async function checkSaveState(schemeId) {
+      const res = await apiIsSchemesSaved(schemeId);
+      if (res.ok) {
+        isSaved = res.data.saved ?? res.data.data?.saved ?? false;
+        updateSaveButton();
+      }
+    }
+
+    function updateSaveButton() {
+      const btn = document.getElementById("saveBtn");
+      if (!btn) return;
+      if (isSaved) {
+        btn.innerHTML = "🔖 Saved";
+        btn.classList.add("saved");
+      } else {
+        btn.innerHTML = "🔖 Save Scheme";
+        btn.classList.remove("saved");
+      }
+    }
+
+    async function toggleSave() {
+      const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+      if (!token) { openModal("loginModal"); return; }
+      if (!currentScheme) return;
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+
+      if (isSaved) {
+        const res = await apiUnsaveScheme(currentScheme.id);
+        if (res.ok) { isSaved = false; showToast("🗑️ Removed from saved schemes"); }
+        else showToast("❌ Failed to remove");
+      } else {
+        const res = await apiSaveScheme(currentScheme.id);
+        if (res.ok) { isSaved = true; showToast("🔖 Scheme saved!"); }
+        else showToast("❌ " + (res.data?.message || "Failed to save"));
+      }
+
+      btn.disabled = false;
+      updateSaveButton();
+    }
+
+    async function applyNow(id) {
+      const btn = document.getElementById("applyBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Applying..."; }
+
+      const res = await apiApplyScheme(id);
+
+      if (btn) { btn.disabled = false; btn.textContent = "Apply Now →"; }
+
+      if (res.ok) {
+        showToast("✅ Application submitted successfully!");
+        if (btn) { btn.textContent = "✅ Applied"; btn.disabled = true; btn.style.background = "#16a34a"; }
+      } else if (res.status === 401) {
+        openModal("loginModal");
+      } else if (res.status === 409) {
+        showToast("ℹ️ You have already applied for this scheme.");
+        if (btn) { btn.textContent = "✅ Already Applied"; btn.disabled = true; }
+      } else {
+        showToast("❌ " + (res.data?.message || "Application failed. Try again."));
+      }
+    }
+
+    function renderDetail(s) {
+      const icon = ICONS[s.category] || ICONS.Default;
+      const benefits = s.benefits ? s.benefits.split('\n').filter(b => b.trim()) : [];
+      const docs = s.documentsRequired
+          ? s.documentsRequired.split(',').map(d => d.trim()).filter(d => d)
+          : [];
+
+      const isLoggedIn = !!localStorage.getItem(CONFIG.TOKEN_KEY);
+
+      document.title = `${s.title || "Scheme"} — SchemeFinder`;
+
+      document.getElementById("detailLayout").innerHTML = `
+        <div class="detail-main-card">
+          <div class="detail-breadcrumb">
+            <a href="../index.html">Home</a><span>›</span>
+            <a href="schemes.html">Schemes</a><span>›</span>
+            <span>${s.title || "Scheme Detail"}</span>
+          </div>
+          <div class="detail-header">
+            <div class="detail-icon">${icon}</div>
+            <div>
+              <div class="detail-badge">${s.category || "General"}</div>
+              <h1 class="detail-title">${s.title || "Untitled Scheme"}</h1>
+              ${s.ministryName ? `<p style="color:var(--gray-500);font-size:.88rem;margin-top:.35rem">🏛️ ${s.ministryName}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="detail-meta-grid" style="margin-bottom:2rem">
+            ${s.schemeLevel ? `<div class="meta-item"><div class="meta-label">Level</div><div class="meta-value">🏛️ ${s.schemeLevel}</div></div>` : ""}
+            ${s.stateName ? `<div class="meta-item"><div class="meta-label">State</div><div class="meta-value">📍 ${s.stateName}</div></div>` : ""}
+            ${s.launchDate ? `<div class="meta-item"><div class="meta-label">Launch Date</div><div class="meta-value">📅 ${s.launchDate}</div></div>` : ""}
+            ${s.benefitType ? `<div class="meta-item"><div class="meta-label">Benefit Type</div><div class="meta-value">${s.benefitType}</div></div>` : ""}
+            ${s.viewCount !== undefined ? `<div class="meta-item"><div class="meta-label">Views</div><div class="meta-value">👁 ${s.viewCount.toLocaleString()}</div></div>` : ""}
+          </div>
+
+          <div class="detail-section">
+            <h3>About this Scheme</h3>
+            <p>${s.fullDescription || s.shortDescription || "No description available."}</p>
+          </div>
+
+          ${benefits.length > 0 ? `
+          <div class="detail-section">
+            <h3>Benefits</h3>
+            <div class="benefits-list">
+              ${benefits.map(b => `<div class="benefit-item"><span class="benefit-bullet">✓</span><span class="benefit-text">${b}</span></div>`).join("")}
+            </div>
+          </div>` : s.benefitAmount ? `
+          <div class="detail-section">
+            <h3>Benefits</h3>
+            <div class="benefit-item"><span class="benefit-bullet">✓</span><span class="benefit-text">${s.benefitAmount}</span></div>
+          </div>` : ""}
+
+          ${s.applicationProcess ? `
+          <div class="detail-section">
+            <h3>How to Apply</h3>
+            <p>${s.applicationProcess}</p>
+          </div>` : ""}
+
+          ${s.eligibilityCriteria ? `
+          <div class="detail-section">
+            <h3>Eligibility Criteria</h3>
+            <p>${s.eligibilityCriteria}</p>
+          </div>` : ""}
+        </div>
+
+        <div class="detail-sidebar">
+          <div class="sidebar-card">
+            <h4>Apply for this Scheme</h4>
+            ${isLoggedIn
+              ? `<button class="apply-btn" id="applyBtn" onclick="applyNow('${s.id}')">Apply Now →</button>`
+              : `<button class="apply-btn" onclick="openModal('loginModal')">Sign In to Apply</button>`}
+            <button class="save-btn" id="saveBtn" onclick="toggleSave()">🔖 Save Scheme</button>
+            ${s.applicationUrl ? `<a href="${s.applicationUrl}" target="_blank" class="apply-btn-ext">Official Website ↗</a>` : ""}
+            ${s.officialWebsite ? `<a href="${s.officialWebsite}" target="_blank" class="apply-btn-ext">Official Portal ↗</a>` : ""}
+          </div>
+
+          ${docs.length > 0 ? `
+          <div class="sidebar-card">
+            <h4>Documents Required</h4>
+            <div class="doc-list">
+              ${docs.map(d => `<div class="doc-item">📄 ${d}</div>`).join("")}
+            </div>
+          </div>` : ""}
+
+          ${s.helplineNumber ? `
+          <div class="sidebar-card">
+            <h4>Helpline</h4>
+            <p style="font-size:.9rem;color:var(--gray-700)">📞 ${s.helplineNumber}</p>
+          </div>` : ""}
+
+          <div class="sidebar-card">
+            <h4>Share this Scheme</h4>
+            <button onclick="copyLink()" style="width:100%;padding:.65rem;background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:8px;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;color:var(--gray-700);transition:all .2s">
+              📋 Copy Link
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href);
+      showToast("🔗 Link copied to clipboard!");
+    }
+  </script>
+</body>
+</html>
+
+
